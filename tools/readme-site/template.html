@@ -12,7 +12,9 @@
 <script>
   // Pick the theme before anything paints: saved choice, else the system setting.
   (function () {
-    var saved = localStorage.getItem("theme");
+    // ?theme=dark or ?theme=light (used when the portfolio opens the page) wins over the saved choice.
+    var param = new URLSearchParams(location.search).get("theme");
+    var saved = param === "dark" || param === "light" ? param : localStorage.getItem("theme");
     var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
     document.documentElement.dataset.theme = dark ? "dark" : "light";
   })();

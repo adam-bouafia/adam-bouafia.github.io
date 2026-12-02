@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { PROJECTS } from './projects-data';
 
 const ARTICLES = [
     {
@@ -27,6 +28,41 @@ const ARTICLES = [
     },
 ];
 
+// Every project's README, published as a page by tools/readme-site. Opened in dark to match the desktop.
+const WRITEUPS = PROJECTS.filter((p) => p.read).map((p) => ({
+    id: `project-${p.id}`,
+    title: p.title,
+    date: p.date,
+    summary: p.summary,
+    tags: (p.domains || []).slice(0, 4),
+    url: `${p.read}?theme=dark`,
+}));
+
+function Card({ post, onOpen }) {
+    return (
+        <div
+            tabIndex={0}
+            onClick={() => onOpen(post)}
+            onKeyDown={(e) => { if (e.key === "Enter") onOpen(post); }}
+            className="m-2 p-3 w-72 flex items-start rounded border border-white border-opacity-10 hover:bg-white hover:bg-opacity-10 focus:bg-fd-blue focus:bg-opacity-40 outline-none cursor-pointer"
+        >
+            <img className="w-12 h-12 flex-shrink-0" src="./themes/Adwaita/apps/articles.svg" alt="" />
+            <div className="ml-3 min-w-0">
+                <div className="text-sm font-bold leading-tight">{post.title}</div>
+                <div className="text-xs text-fdt-cyan mt-1">{post.date}</div>
+                <div className="text-xs text-gray-400 mt-1">{post.summary}</div>
+                <div className="flex flex-wrap gap-1 mt-2">
+                    {post.tags.map((tag) => (
+                        <span key={tag} className="text-[10px] px-1.5 py-0.5 rounded bg-fd-blue bg-opacity-30 text-fdt-cyan">
+                            {tag}
+                        </span>
+                    ))}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export function Articles() {
     const [open, setOpen] = useState(null);
 
@@ -54,29 +90,14 @@ export function Articles() {
                 From <a href="https://the-illiterates.readthedocs.io/" target="_blank" rel="noreferrer" className="text-fdt-cyan hover:underline">The Illiterates</a>, my learning journal. Click one to read it.
             </div>
             <div className="flex flex-wrap justify-start px-3">
-                {ARTICLES.map((post) => (
-                    <div
-                        key={post.id}
-                        tabIndex={0}
-                        onClick={() => setOpen(post)}
-                        onKeyDown={(e) => { if (e.key === "Enter") setOpen(post); }}
-                        className="m-2 p-3 w-72 flex items-start rounded border border-white border-opacity-10 hover:bg-white hover:bg-opacity-10 focus:bg-fd-blue focus:bg-opacity-40 outline-none cursor-pointer"
-                    >
-                        <img className="w-12 h-12 flex-shrink-0" src="./themes/Adwaita/apps/articles.svg" alt="" />
-                        <div className="ml-3 min-w-0">
-                            <div className="text-sm font-bold leading-tight">{post.title}</div>
-                            <div className="text-xs text-fdt-cyan mt-1">{post.date}</div>
-                            <div className="text-xs text-gray-400 mt-1">{post.summary}</div>
-                            <div className="flex flex-wrap gap-1 mt-2">
-                                {post.tags.map((tag) => (
-                                    <span key={tag} className="text-[10px] px-1.5 py-0.5 rounded bg-fd-blue bg-opacity-30 text-fdt-cyan">
-                                        {tag}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
-                ))}
+                {ARTICLES.map((post) => <Card key={post.id} post={post} onOpen={setOpen} />)}
+            </div>
+            <div className="px-5 pt-5 pb-2 text-lg font-medium">Project write-ups</div>
+            <div className="px-5 pb-3 text-xs text-gray-400">
+                The README of each project on GitHub, as a page to read. {WRITEUPS.length} write-ups, newest first.
+            </div>
+            <div className="flex flex-wrap justify-start px-3 pb-4">
+                {WRITEUPS.map((post) => <Card key={post.id} post={post} onOpen={setOpen} />)}
             </div>
         </div>
     );
