@@ -433,6 +433,16 @@ const META = {
     [GH + "WhatsappClone-Flutter-Mobile-Application"]: { title: "WhatsApp Clone", tagline: "Flutter and Firebase", cats: ["mobile"], glyph: "phone" },
 };
 
+// Each repository's README is also published as a page with a light and dark theme
+// (adam-bouafia/readme-site): https://adam-bouafia.github.io/<repo>/. Not for the ones
+// below, which have their own site.
+const NO_READER = new Set(["adam-bouafia.github.io", "daycheck", "rackbench"]);
+const reader = (repo) => {
+    if (!repo || !repo.startsWith(GH)) return null;
+    const name = repo.slice(GH.length).split("/")[0];
+    return NO_READER.has(name) ? null : `https://adam-bouafia.github.io/${name}/`;
+};
+
 const slug = (name) => name.split(" - ")[0].split(" (")[0].toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 
 export const PROJECTS = BASE.map((p) => {
@@ -460,6 +470,7 @@ export const PROJECTS = BASE.map((p) => {
         glyph: meta.glyph,
         badges: meta.badges || [],
         repo: meta.repo || (p.link.startsWith("https://github.com/") ? p.link : null),
+        read: meta.read !== undefined ? meta.read : reader(meta.repo || p.link),
         live: meta.live || null,
         docs: meta.docs || null,
         extra: meta.extra || [],

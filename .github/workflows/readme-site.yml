@@ -1,0 +1,44 @@
+# Reusable workflow: build the caller repository's README into a GitHub Pages site (light and dark theme)
+# and deploy it. Not run for this repository itself. Code in tools/readme-site/. Call it with:
+#
+#   jobs:
+#     site:
+#       uses: adam-bouafia/adam-bouafia.github.io/.github/workflows/readme-site.yml@main
+#
+# and permissions contents: read, pages: write, id-token: write.
+name: readme site
+
+on:
+  workflow_call:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: repo
+      - uses: actions/checkout@v4
+        with:
+          repository: adam-bouafia/adam-bouafia.github.io
+          path: _site_tool
+          sparse-checkout: tools/readme-site
+      - name: build the page
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch || github.ref_name }}
+          REPO_DESCRIPTION: ${{ github.event.repository.description }}
+        run: python3 _site_tool/tools/readme-site/build.py repo _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

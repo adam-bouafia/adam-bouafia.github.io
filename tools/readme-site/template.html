@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="description" content="__DESCRIPTION__">
+<link rel="canonical" href="__CANONICAL__">
+<meta property="og:title" content="__TITLE__">
+<meta property="og:description" content="__DESCRIPTION__">
+<meta property="og:url" content="__CANONICAL__">
+<script>
+  // Pick the theme before anything paints: saved choice, else the system setting.
+  (function () {
+    var saved = localStorage.getItem("theme");
+    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<link id="css-light" rel="stylesheet" href="github-markdown-light.css">
+<link id="css-dark" rel="stylesheet" href="github-markdown-dark.css">
+<link rel="stylesheet" href="site.css">
+<script>
+  (function () {
+    var dark = document.documentElement.dataset.theme === "dark";
+    document.getElementById("css-light").media = dark ? "not all" : "all";
+    document.getElementById("css-dark").media = dark ? "all" : "not all";
+  })();
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="inner">
+    <a class="name" href="./">__NAME__</a>
+    <nav>
+      __LINKS__
+      <button id="theme" type="button" aria-label="Switch light or dark theme" title="Switch light or dark theme"></button>
+    </nav>
+  </div>
+</header>
+<main class="markdown-body">
+__BODY__
+</main>
+<footer class="site-footer">
+  Rendered from <a href="https://github.com/__REPO__/blob/__BRANCH__/README.md">README.md</a> on __DATE__.
+</footer>
+<script>
+  (function () {
+    var root = document.documentElement, btn = document.getElementById("theme");
+    var light = document.getElementById("css-light"), dark = document.getElementById("css-dark");
+    function apply(mode) {
+      root.dataset.theme = mode;
+      light.media = mode === "dark" ? "not all" : "all";
+      dark.media = mode === "dark" ? "all" : "not all";
+      btn.textContent = mode === "dark" ? "Light" : "Dark";
+      if (window.renderMermaid) window.renderMermaid(mode);
+    }
+    btn.addEventListener("click", function () {
+      var next = root.dataset.theme === "dark" ? "light" : "dark";
+      localStorage.setItem("theme", next);
+      apply(next);
+    });
+    apply(root.dataset.theme);
+
+    // Mermaid code blocks: draw them as diagrams, in the current theme.
+    var blocks = [].slice.call(document.querySelectorAll('pre[lang="mermaid"], .highlight-source-mermaid pre'));
+    if (!blocks.length) return;
+    var sources = blocks.map(function (pre) { return pre.textContent; });
+    var holders = blocks.map(function (pre) {
+      var box = pre.closest(".highlight") || pre, div = document.createElement("div");
+      div.className = "mermaid-diagram"; box.replaceWith(div); return div;
+    });
+    var s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js";
+    s.onload = function () {
+      window.renderMermaid = async function (mode) {
+        mermaid.initialize({ startOnLoad: false, theme: mode === "dark" ? "dark" : "default" });
+        for (var i = 0; i < holders.length; i++) {
+          try { holders[i].innerHTML = (await mermaid.render("m" + i + Date.now(), sources[i])).svg; }
+          catch (e) { holders[i].textContent = sources[i]; }
+        }
+      };
+      window.renderMermaid(root.dataset.theme);
+    };
+    document.head.appendChild(s);
+  })();
+</script>
+</body>
+</html>
