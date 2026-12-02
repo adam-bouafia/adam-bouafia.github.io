@@ -10,7 +10,7 @@ export default class Fedora extends Component {
 		super();
 		this.state = {
 			screen_locked: false,
-			bg_image_name: 'wall-2',
+			bg_image_name: 'wall-9',
 			booting_screen: true,
 			shutDownScreen: false
 		};
@@ -29,6 +29,12 @@ export default class Fedora extends Component {
 	getLocalData = () => {
 		// Get Previously selected Background Image
 		let bg_image_name = localStorage.getItem('bg-image');
+		// wall-2 was the default until December 2026: move those visitors once to the new default (Fedora 45 night).
+		if (bg_image_name === 'wall-2' && !localStorage.getItem('bg-default-f45')) {
+			bg_image_name = 'wall-9';
+			localStorage.setItem('bg-image', bg_image_name);
+		}
+		localStorage.setItem('bg-default-f45', '1');
 		if (bg_image_name !== null && bg_image_name !== undefined) {
 			this.setState({ bg_image_name });
 		}
